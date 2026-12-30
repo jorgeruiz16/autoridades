@@ -39,13 +39,26 @@ function tabs(){
 }
 function render(){
  const q=norm(state.q);
- state.view=state.all.filter(a=>(state.cat==="Todos"||a.cat===state.cat)&&(!state.sub||a.sub===state.sub)&&(!q||norm(a.nombre+" "+a.cargo+" "+a.sub).includes(q)));
- $("#count").textContent=`${state.view.length} autoridad${state.view.length===1?"":"es"}`;
- $("#msg").textContent=state.view.length?"":"Sin resultados.";
- $("#grid").innerHTML=state.view.map((a,i)=>{
-  const ini=a.nombre.split(" ").filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase();
-  return `<article class="card" style="animation-delay:${Math.min(i,12)*30}ms"><button class="ph" data-i="${i}" aria-label="Ampliar foto de ${esc(a.nombre)}"><span class="ini">${ini}</span>${a.id?`<img loading="lazy" src="${thumb(a.id,500)}" alt="${esc(a.nombre)}" onerror="this.remove()">`:""}<span class="badge ${esc(a.cat)}">${esc(a.cat)}</span><span class="zoom">${ICON.zoom}</span></button>
-  <div class="info"><h3>${esc(a.nombre)}</h3><p>${esc(a.cargo)}</p>${acts(a)}</div></article>`}).join("");
+ const rank=c=>({Regional:0,Provincial:1}[c]??2);
+ const f=state.all.filter(a=>(state.cat==="Todos"||a.cat===state.cat)&&(!state.sub||a.sub===state.sub)&&(!q||norm(a.nombre+" "+a.cargo+" "+a.sub).includes(q)));
+ const cats={};f.forEach(a=>{const s=a.sub||"General";((cats[a.cat]??={})[s]??=[]).push(a)});
+ const catKeys=Object.keys(cats).sort((x,y)=>rank(x)-rank(y)||x.localeCompare(y,"es"));
+ let html="",flat=[];
+ catKeys.forEach(c=>{
+  const subs=Object.entries(cats[c]).sort((x,y)=>Math.min(...x[1].map(a=>a.orden))-Math.min(...y[1].map(a=>a.orden)));
+  const total=subs.reduce((n,s)=>n+s[1].length,0);
+  html+=`<h2 class="sec-cat ${esc(c)}"><span>${esc(c)}</span><em>${total}</em></h2>`;
+  subs.forEach(([s,list])=>{
+   if(s!=="General"||subs.length>1)html+=`<h3 class="sec-sub">${esc(s)}<em>${list.length}</em></h3>`;
+   html+=`<div class="grid">`+list.map(a=>{const i=flat.push(a)-1;
+    return `<article class="card" style="animation-delay:${Math.min(i,12)*30}ms"><button class="ph" data-i="${i}" aria-label="Ampliar foto de ${esc(a.nombre)}">${a.id?`<img loading="lazy" src="${thumb(a.id,500)}" alt="${esc(a.nombre)}" onerror="this.remove()">`:""}<span class="badge ${esc(a.cat)}">${esc(a.cat)}</span><span class="zoom">${ICON.zoom}</span></button>
+    <div class="info"><h3>${esc(a.nombre)}</h3><p>${esc(a.cargo)}</p>${acts(a)}</div></article>`}).join("")+`</div>`;
+  });
+ });
+ state.view=flat;
+ $("#count").textContent=`${flat.length} autoridad${flat.length===1?"":"es"}`;
+ $("#msg").textContent=flat.length?"":"Sin resultados.";
+ $("#grid").innerHTML=html;
 }
 function acts(a){const w=wa(a.tel);return `<div class="acts">${a.tel?`<a href="tel:${digits(a.tel)}">${ICON.phone}${esc(a.tel)}</a>`:`<a class="off">${ICON.phone}Sin teléfono</a>`}${w?`<a class="wa" href="${w}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`:""}</div>`}
 let cur=0;
