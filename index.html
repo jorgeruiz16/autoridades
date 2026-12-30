@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00528C"><meta name="robots" content="noindex,nofollow">
+<title>Autoridades · Protocolo MPCH</title>
+<link rel="stylesheet" href="styles.css"></head><body>
+<header class="top">
+ <div class="brand"><img src="assets/logo-horizontal.png" alt="Municipalidad Provincial de Chachapoyas" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'MPCH · Protocolo'}))">
+ <button id="reload" class="icon-btn" aria-label="Actualizar"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div>
+ <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+ <input id="q" type="search" placeholder="Buscar nombre o cargo…" autocomplete="off"></label>
+ <nav class="tabs" id="tabs" role="tablist"></nav>
+ <nav class="chips" id="chips"></nav>
+</header>
+<main><p id="count" class="count"></p><section id="grid" class="grid" aria-live="polite"></section><p id="msg" class="msg"></p></main>
+<footer>Uso interno · Equipo de Protocolo MPCH <span id="stamp"></span></footer>
+<div id="lb" class="lb" hidden role="dialog" aria-modal="true">
+ <button class="lb-close icon-btn" id="lbc" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ <button class="lb-nav prev icon-btn" id="lbp" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+ <button class="lb-nav next icon-btn" id="lbn" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ <figure><img id="lbi" alt=""><figcaption><span id="lbk" class="tag"></span><h2 id="lbname"></h2><p id="lbrole"></p><div id="lbact" class="acts"></div></figcaption></figure>
+</div>
+<script src="config.js"></script><script src="app.js"></script></body></html>
