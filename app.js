@@ -4,7 +4,7 @@ const C=window.CONFIG,$=s=>document.querySelector(s);
 const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\.(jpe?g|png|webp|heic)$/i,"").replace(/[^a-z0-9]+/gi," ").trim().toLowerCase();
 const state={all:[],cat:"Todos",sub:"",q:"",view:[]};
 const ICON={phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
-wa:'<svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/></svg>',zoom:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8v6M8 11h6"/></svg>'};
+wa:'<svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/></svg>',user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',zoom:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8v6M8 11h6"/></svg>'};
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 const digits=t=>(t||"").replace(/\D/g,"");
@@ -24,11 +24,14 @@ async function drive(){
  const j=await (await fetch(u)).json();(j.files||[]).forEach(f=>m[norm(f.name)]={id:f.id,v:f.modifiedTime});pt=j.nextPageToken||""}while(pt);
  return m;
 }
+const RR_N=['relacionista','nombre_relacionista','relaciones_publicas','rrpp','responsable_rrpp'];
+const RR_T=['telefono_relacionista','tel_relacionista','celular_relacionista','telefono_rrpp','tel_rrpp','relacionista_telefono'];
+const pick=(r,ks)=>{for(const k of ks)if(r[k]!==undefined&&String(r[k]).trim()!=="")return r[k];return""};
 function build(rows,files){
  return rows.filter(r=>r.nombre&&String(r.activo||"si").toLowerCase()!=="no").map(r=>{
   const f=files[norm(r.nombre)]||{};const id=r.foto_id||f.id||"";
   return{nombre:String(r.nombre).trim(),cargo:r.cargo||"",cat:/reg/i.test(r.categoria)?"Regional":/prov/i.test(r.categoria)?"Provincial":(r.categoria||"Otros"),
-   sub:r.subcategoria||r.entidad||"",tel:String(r.telefono||"").trim(),orden:Number(r.orden)||999,id,v:f.v||""}
+   sub:r.subcategoria||r.entidad||"",tel:String(r.telefono||"").trim(),rr:String(pick(r,RR_N)).trim(),rrtel:String(pick(r,RR_T)).trim(),orden:Number(r.orden)||999,id,v:f.v||""}
  }).sort((a,b)=>a.orden-b.orden||a.nombre.localeCompare(b.nombre,"es"));
 }
 function tabs(){
@@ -60,7 +63,11 @@ function render(){
  $("#msg").textContent=flat.length?"":"Sin resultados.";
  $("#grid").innerHTML=html;
 }
-function acts(a){const w=wa(a.tel);return `<div class="acts">${a.tel?`<a href="tel:${digits(a.tel)}">${ICON.phone}${esc(a.tel)}</a>`:`<a class="off">${ICON.phone}Sin teléfono</a>`}${w?`<a class="wa" href="${w}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`:""}</div>`}
+function btns(t,label){const w=wa(t);return `<div class="acts">${t?`<a href="tel:${digits(t)}">${ICON.phone}${esc(t)}</a>`:`<a class="off">${ICON.phone}${label}</a>`}${w?`<a class="wa" href="${w}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>`:""}</div>`}
+function acts(a){
+ let h=btns(a.tel,"Sin teléfono");
+ if(a.rr||a.rrtel)h+=`<div class="rr"><span class="rr-l">${ICON.user}Relaciones públicas</span>${a.rr?`<span class="rr-n">${esc(a.rr)}</span>`:""}${a.rrtel?btns(a.rrtel,""):""}</div>`;
+ return h}
 let cur=0;
 function open(i){cur=(i+state.view.length)%state.view.length;const a=state.view[cur];
  $("#lbi").src=a.id?thumb(a.id,1600):"";$("#lbi").alt=a.nombre;$("#lbk").textContent=a.cat+(a.sub?" · "+a.sub:"");
